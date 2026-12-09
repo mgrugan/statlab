@@ -1,0 +1,228 @@
+import { useState, useMemo } from "react";
+import katex from "katex";
+import { FileText, Clock3, Eye, ChevronDown, AlertTriangle, PenLine } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Panel, SectionLabel } from "@/components/shared";
+import { Rich } from "@/components/Math";
+import { NOTES_SETS } from "@/data/finance/notes_sets";
+import { cn } from "@/lib/utils";
+
+/* Model answers are authored as small HTML fragments with inline TeX.
+   dangerouslySetInnerHTML does not touch $…$, so the maths has to be
+   rendered to KaTeX markup here or it reaches the page as literal dollar
+   signs. Content is in-repo, so injecting the HTML is safe. */
+function mathify(html) {
+  return html
+    .replace(/\$\$([^$]+)\$\$/g, (_, t) =>
+      katex.renderToString(t, { displayMode: true, throwOnError: false, strict: false }))
+    .replace(/\$([^$]+)\$/g, (_, t) =>
+      katex.renderToString(t, { displayMode: false, throwOnError: false, strict: false }));
+}
+
+function Model({ html }) {
+  const out = useMemo(() => mathify(html), [html]);
+  return (
+    <div
+      className="text-[14px] leading-[1.75] [&_p]:mt-2.5 [&_p:first-child]:mt-0 [&_ul]:list-disc [&_ul]:ml-5 [&_ul]:mt-2.5 [&_ul]:grid [&_ul]:gap-2 [&_b]:font-semibold [&_b]:text-foreground [&_i]:italic"
+      dangerouslySetInnerHTML={{ __html: out }}
+    />
+  );
+}
+
+/* One reproduced page of the post-lecture notes. Styled to read like the
+   printed notes rather than like the rest of the app, because on the day
+   that is what you will be looking at. */
+function NotesPage({ set }) {
+  return (
+    <div className="rounded-lg border bg-[#fdfdfb] dark:bg-card px-5 py-5 md:px-7 md:py-6 font-serif">
+      <div className="flex items-baseline justify-between border-b pb-2 mb-4">
+        <span className="text-[12.5px] text-muted-foreground">{set.source.split("—")[0].trim()}</span>
+        <span className="text-[11px] text-muted-foreground font-sans">
+          {set.source.includes("—") ? set.source.split("—").slice(1).join("—").trim() : ""}
+        </span>
+      </div>
+
+      <div className="grid gap-3.5">
+        {set.page.map((b, i) => {
+          if (b.kind === "h")
+            return <h3 key={i} className="text-[16px] font-semibold mt-1.5 first:mt-0">{b.text}</h3>;
+          if (b.kind === "p")
+            return <p key={i} className="text-[14.5px] leading-[1.7]"><Rich text={b.text} /></p>;
+          if (b.kind === "tex")
+            return (
+              <div key={i} className="my-1 overflow-x-auto text-center">
+                <Rich text={`$$${b.text}$$`} />
+              </div>
+            );
+          if (b.kind === "ul")
+            return (
+              <ol key={i} className="ml-6 list-decimal grid gap-1.5 text-[14.5px] leading-[1.7]">
+                {b.items.map((t, j) => <li key={j} className="pl-1"><Rich text={t} /></li>)}
+              </ol>
+            );
+          if (b.kind === "code")
+            return (
+              <pre key={i} className="font-mono text-[12px] leading-relaxed bg-code-bg text-code-fg rounded-md px-3.5 py-2.5 overflow-x-auto whitespace-pre">{b.text}</pre>
+            );
+          if (b.kind === "out")
+            return (
+              <pre key={i} className="font-mono text-[12px] leading-relaxed border rounded-md px-3.5 py-2.5 overflow-x-auto whitespace-pre bg-code-bg-light">{b.text}</pre>
+            );
+          if (b.kind === "fig")
+            return (
+              <figure key={i} className="border border-dashed rounded-md px-4 py-3 bg-muted/40">
+                <figcaption className="label-mono text-muted-foreground mb-1.5 font-sans">Figure</figcaption>
+                <p className="text-[13.5px] leading-relaxed italic text-muted-foreground"><Rich text={b.text} /></p>
+              </figure>
+            );
+          if (b.kind === "ex")
+            return (
+              <p key={i} className="text-[14.5px] leading-[1.7] mt-1">
+                <strong>Exercise:</strong> <Rich text={b.text} />
+              </p>
+            );
+          if (b.kind === "hand")
+            return (
+              <div key={i} className="pl-3 border-l-2 border-blue-bright/70">
+                {b.text.split("\n").map((line, j) => (
+                  <p key={j} className="text-[14px] leading-[1.75] text-blue italic font-sans">
+                    <Rich text={line} />
+                  </p>
+                ))}
+              </div>
+            );
+          return null;
+        })}
+      </div>
+
+      <div className="flex items-baseline justify-between border-t mt-5 pt-2 text-[11px] text-muted-foreground font-sans">
+        <span>Statistical Methods in Finance</span>
+        <span>reproduced for practice</span>
+      </div>
+    </div>
+  );
+}
+
+function Set({ set, n }) {
+  const [open, setOpen] = useState({});
+  return (
+    <Panel className="p-5 md:p-6 min-w-0" data-set={set.id}>
+      <div className="flex flex-wrap items-center gap-2.5 mb-4">
+        <span className="grid place-items-center size-7 shrink-0 rounded-md label-mono bg-blue-tint text-blue">{n}</span>
+        <span className="label-mono text-muted-foreground">{set.part}</span>
+        {set.real && (
+          <span className="label-mono text-[10px] rounded px-1.5 py-0.5 bg-amber-soft text-amber">
+            his own example
+          </span>
+        )}
+      </div>
+
+      {set.intro && (
+        <p className="text-[13px] text-muted-foreground leading-relaxed mb-4">{set.intro}</p>
+      )}
+
+      <NotesPage set={set} />
+
+      <div className="grid gap-4 mt-5">
+        {set.questions.map((q, i) => (
+          <div key={i} className="rounded-md border bg-card px-4 py-3.5">
+            <p className="text-[14.5px] leading-relaxed">
+              <span className="label-mono text-muted-foreground mr-2">{i + 1}.</span>
+              <Rich text={q.q} />
+            </p>
+            <Button
+              size="sm" variant="outline"
+              data-act={`reveal-${set.id}-${i}`}
+              onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}
+              className="rounded-md bg-card mt-3"
+            >
+              {open[i] ? <ChevronDown className="size-3.5" /> : <Eye className="size-3.5" />}
+              {open[i] ? "Hide" : "Show what a strong answer contains"}
+            </Button>
+            {open[i] && (
+              <div className="mt-3.5 pt-3.5 border-t">
+                <SectionLabel className="text-emerald-deep mb-2">A strong answer</SectionLabel>
+                <Model html={q.model} />
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+export default function Notes() {
+  const byPart = NOTES_SETS.reduce((a, s) => ((a[s.part] = a[s.part] || []).push(s), a), {});
+
+  return (
+    <div className="max-w-[880px] min-w-0">
+      <SectionLabel className="text-blue">36-466/666 · Final, Section 2</SectionLabel>
+      <h1 className="text-2xl font-semibold tracking-tight mt-1">Notes-page questions</h1>
+      <p className="text-[14px] text-muted-foreground mt-1.5 leading-relaxed max-w-[70ch]">
+        The final's second section hands you a page or two from the post-lecture notes and asks one or
+        two questions about that material — about <strong className="text-foreground">ten such sets</strong>,
+        covering <strong className="text-foreground">Parts 1 through 11 only</strong>. It is not a test of
+        memorised formulas or code. The page is in front of you; the question is whether you can read it
+        and say what is going on.
+      </p>
+
+      <Panel className="p-5 mt-5">
+        <div className="flex items-start gap-3">
+          <PenLine className="size-4 text-blue shrink-0 mt-0.5" strokeWidth={1.75} />
+          <div className="min-w-0">
+            <SectionLabel className="mb-2">How to use these</SectionLabel>
+            <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+              Read the page, then <strong className="text-foreground">write your answer out before
+              revealing anything</strong>. The failure mode on this section is reading the model answer,
+              thinking <em>yes, I knew that</em>, and never finding out whether you could have produced it
+              under time pressure. Three minutes of writing beats twenty minutes of nodding.
+            </p>
+            <div className="grid sm:grid-cols-3 gap-3 mt-4">
+              {[["~10", "sets on the real paper"], ["1–2", "questions per set"], ["Parts 1–11", "the only material in scope"]].map(([a, b]) => (
+                <div key={b} className="rounded-md border bg-code-bg-light px-3.5 py-2.5">
+                  <div className="text-[17px] font-semibold leading-none tabular-nums">{a}</div>
+                  <div className="text-[12px] text-muted-foreground mt-1.5 leading-snug">{b}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Panel>
+
+      <Panel className="p-5 mt-4 border-amber/40 bg-amber-soft/25">
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="size-4 text-amber shrink-0 mt-0.5" strokeWidth={2} />
+          <div className="min-w-0">
+            <SectionLabel className="text-amber mb-2">Section 1 is not here yet</SectionLabel>
+            <p className="text-[13.5px] leading-relaxed">
+              The first section is multiple choice on{" "}
+              <strong>Parts 12 and beyond</strong> — the material neither midterm covered. The latest
+              lecture I have is <strong>10 November, which is Part 11</strong>, so I have nothing for
+              Parts 12 onward and cannot write that section. Send those notes and I will build it.
+            </p>
+          </div>
+        </div>
+      </Panel>
+
+      <div className="flex items-center gap-2.5 mt-7 mb-3">
+        <FileText className="size-4 text-blue" strokeWidth={1.75} />
+        <h2 className="text-[15px] font-semibold">{NOTES_SETS.length} practice sets</h2>
+        <span className="label-mono text-muted-foreground">
+          · {Object.keys(byPart).length} Parts · {NOTES_SETS.reduce((n, s) => n + s.questions.length, 0)} questions
+        </span>
+      </div>
+
+      <div className="grid gap-4">
+        {NOTES_SETS.map((s, i) => <Set key={s.id} set={s} n={i + 1} />)}
+      </div>
+
+      <p className="text-[12.5px] text-muted-foreground leading-relaxed max-w-[70ch] mt-6">
+        <Clock3 className="size-3 inline mr-1 -mt-0.5" />
+        Both sections are handed out together and you have the full 180 minutes across both, so budget
+        deliberately — there is no enforced break between them, which means it is entirely possible to
+        spend too long here and arrive at the multiple choice with ten minutes left.
+      </p>
+    </div>
+  );
+}
