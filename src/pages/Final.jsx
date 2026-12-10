@@ -9,6 +9,7 @@ import { Rich } from "@/components/Math";
 import { SECTION1_PAPERS } from "@/data/finance/final_s1";
 import { FINANCE_MODULES_4 } from "@/data/finance/modules4";
 import { NOTES_SETS } from "@/data/finance/notes_sets";
+import { EXPLAINERS } from "@/data/finance/explainers";
 import { recordExam, useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
@@ -216,21 +217,26 @@ function Hub({ onStart, onReview, progress }) {
       </Panel>
 
       {/* ---------- refreshers ---------- */}
-      <div className="flex items-center gap-2.5 mt-8 mb-3">
+      <div className="flex items-center gap-2.5 mt-8 mb-1">
         <BookOpen className="size-4 text-blue" strokeWidth={1.75} />
-        <h2 className="text-[15px] font-semibold">Refresher modules for Parts 12–16</h2>
-        <span className="label-mono text-muted-foreground">· read before Section 1</span>
+        <h2 className="text-[15px] font-semibold">Learn Parts 12–16</h2>
+        <span className="label-mono text-muted-foreground">· do this before Section 1</span>
       </div>
+      <p className="text-[13.5px] text-muted-foreground leading-relaxed max-w-[72ch] mb-4">
+        Each one opens with the <strong className="text-foreground">full lecture as a film</strong> — narrated,
+        with every formula built up on screen — and then the same material in writing, closing with the lines
+        worth carrying into the exam. They assume no prior exposure. Together the films run about
+        <strong className="text-foreground"> 100 minutes</strong>.
+      </p>
       <div className="grid sm:grid-cols-2 gap-3">
         {FINANCE_MODULES_4.map((m) => {
-          const read = progress.lessons?.[m.id];
           return (
             <a key={m.id} href={`#/lesson?id=${m.id}`} data-act={`module-${m.id}`}
                className="rounded-lg border bg-card px-4 py-3.5 hover:bg-muted transition-colors duration-150 min-w-0">
               <div className="flex items-baseline gap-2.5">
                 <span className="label-mono text-blue shrink-0">{m.part}</span>
                 <span className="label-mono text-muted-foreground shrink-0 ml-auto tabular-nums">
-                  {read ? "read" : `${m.minutes} min`}
+                  {EXPLAINERS[m.id] ? `film ${Math.round(EXPLAINERS[m.id].duration / 60)} min` : `${m.minutes} min`}
                 </span>
               </div>
               <div className="text-[14.5px] font-semibold mt-1">{m.title}</div>
