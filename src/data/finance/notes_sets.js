@@ -1,3 +1,4 @@
+import { NOTES_SETS_2 } from "./notes_sets2";
 /* 36-466/666 — Section 2 practice: notes pages paired with questions.
  *
  * The final's second section gives you a page or two from the post-lecture
@@ -14,7 +15,7 @@
  * Page block kinds: h, p, tex, ul, code, out, ex, hand, fig, note
  */
 
-export const NOTES_SETS = [
+const NOTES_SETS_1 = [
 
 /* ============================================================ the two real examples */
 {
@@ -271,4 +272,12 @@ export const NOTES_SETS = [
       model:"<p><b>Persistence.</b> $\\hat\\alpha + \\hat\\beta = 0.0904 + 0.8971 = 0.9875$. That is just under 1, so the condition $\\alpha+\\beta<1$ holds and the process is covariance stationary — but only barely. Shocks to volatility decay at roughly $0.9875$ per period, so a disturbance retains about $99\\%$ of its effect after one day and still over half of it after some <b>fifty</b> days. Volatility clustering in this series is extremely long-lived.</p><p><b>The split between the two.</b> $\\hat\\beta = 0.897$ against $\\hat\\alpha = 0.090$ says the forecast is dominated by <b>memory</b> rather than by reaction: today's variance is mostly yesterday's variance carried forward, nudged by about 9% of yesterday's squared shock. Volatility therefore moves <b>smoothly</b>, drifting up and down over weeks rather than jumping around day to day. Both coefficients are comfortably larger than their standard errors, so neither term is dispensable.</p><p><b>The long run.</b> The unconditional variance is $\\hat\\omega/(1-\\hat\\alpha-\\hat\\beta) = 0.0212/0.0125 \\approx 1.70$, so the model does have a finite long-run variance that forecasts revert to — but reversion is slow, and the estimate is <b>very sensitive</b> to the persistence: that denominator is a small difference between numbers near 1, so a small change in $\\hat\\alpha+\\hat\\beta$ moves it a great deal. The practical reading is that over any horizon you would actually trade on, the <b>current</b> level of volatility matters far more than the long-run average does.</p>" },
   ],
 },
+];
+
+/* His own in-class examples lead, then everything else in Part order, so
+   the page reads the way the syllabus does. */
+const partNo = (s) => Number(s.part.replace(/\D/g, ""));
+export const NOTES_SETS = [
+  ...NOTES_SETS_1.filter((s) => s.real),
+  ...[...NOTES_SETS_1.filter((s) => !s.real), ...NOTES_SETS_2].sort((a, b) => partNo(a) - partNo(b)),
 ];

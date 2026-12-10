@@ -11,12 +11,19 @@ import { cn } from "@/lib/utils";
    dangerouslySetInnerHTML does not touch $…$, so the maths has to be
    rendered to KaTeX markup here or it reaches the page as literal dollar
    signs. Content is in-repo, so injecting the HTML is safe. */
+const KATEX_MACROS = { "\\E": "\\mathbb{E}", "\\Var": "\\operatorname{V}", "\\Cov": "\\operatorname{Cov}" };
+
 function mathify(html) {
+  const opts = (displayMode) => ({ displayMode, throwOnError: false, strict: false, macros: KATEX_MACROS });
+  /* A model answer may quote a dollar amount, written \\$100. Hide those
+     before splitting on $ delimiters, or the first one opens a math span
+     that swallows the prose up to the next price. */
+  const ESC = "\u0000ESCDOLLAR\u0000";
   return html
-    .replace(/\$\$([^$]+)\$\$/g, (_, t) =>
-      katex.renderToString(t, { displayMode: true, throwOnError: false, strict: false }))
-    .replace(/\$([^$]+)\$/g, (_, t) =>
-      katex.renderToString(t, { displayMode: false, throwOnError: false, strict: false }));
+    .replace(/\\\$/g, ESC)
+    .replace(/\$\$([^$]+)\$\$/g, (_, t) => katex.renderToString(t, opts(true)))
+    .replace(/\$([^$]+)\$/g, (_, t) => katex.renderToString(t, opts(false)))
+    .split(ESC).join("$");
 }
 
 function Model({ html }) {
@@ -179,7 +186,7 @@ export default function Notes() {
               under time pressure. Three minutes of writing beats twenty minutes of nodding.
             </p>
             <div className="grid sm:grid-cols-3 gap-3 mt-4">
-              {[["~10", "sets on the real paper"], ["1–2", "questions per set"], ["Parts 1–11", "the only material in scope"]].map(([a, b]) => (
+              {[["~10", "sets on the real paper"], [`${NOTES_SETS.length}`, "practice sets here, over all 11 Parts"], ["Parts 1–11", "the only material in scope"]].map(([a, b]) => (
                 <div key={b} className="rounded-md border bg-code-bg-light px-3.5 py-2.5">
                   <div className="text-[17px] font-semibold leading-none tabular-nums">{a}</div>
                   <div className="text-[12px] text-muted-foreground mt-1.5 leading-snug">{b}</div>
@@ -212,7 +219,7 @@ export default function Notes() {
         <FileText className="size-4 text-blue" strokeWidth={1.75} />
         <h2 className="text-[15px] font-semibold">{NOTES_SETS.length} practice sets</h2>
         <span className="label-mono text-muted-foreground">
-          · {Object.keys(byPart).length} Parts · {NOTES_SETS.reduce((n, s) => n + s.questions.length, 0)} questions
+          · all {Object.keys(byPart).length} Parts · {NOTES_SETS.reduce((n, s) => n + s.questions.length, 0)} questions
         </span>
       </div>
 
