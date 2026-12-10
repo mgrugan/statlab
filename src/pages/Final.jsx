@@ -126,8 +126,38 @@ function Hub({ onStart, onReview, progress }) {
         spending two hours on Section 2 and meeting the multiple choice with ten minutes left.
       </p>
 
-      {/* ---------- Section 1 ---------- */}
+      {/* ---------- refreshers ---------- */}
       <div className="flex items-center gap-2.5 mt-7 mb-1">
+        <BookOpen className="size-4 text-blue" strokeWidth={1.75} />
+        <h2 className="text-[15px] font-semibold">Learn Parts 12–16</h2>
+        <span className="label-mono text-muted-foreground">· do this before Section 1</span>
+      </div>
+      <p className="text-[13.5px] text-muted-foreground leading-relaxed max-w-[72ch] mb-4">
+        Each one opens with the <strong className="text-foreground">full lecture as a film</strong> — narrated,
+        with every formula built up on screen — and then the same material in writing, closing with the lines
+        worth carrying into the exam. They assume no prior exposure. Together the films run about
+        <strong className="text-foreground"> 100 minutes</strong>.
+      </p>
+      <div className="grid sm:grid-cols-2 gap-3">
+        {FINANCE_MODULES_4.map((m) => {
+          return (
+            <a key={m.id} href={`#/lesson?id=${m.id}`} data-act={`module-${m.id}`}
+               className="rounded-lg border bg-card px-4 py-3.5 hover:bg-muted transition-colors duration-150 min-w-0">
+              <div className="flex items-baseline gap-2.5">
+                <span className="label-mono text-blue shrink-0">{m.part}</span>
+                <span className="label-mono text-muted-foreground shrink-0 ml-auto tabular-nums">
+                  {EXPLAINERS[m.id] ? `film ${Math.round(EXPLAINERS[m.id].duration / 60)} min` : `${m.minutes} min`}
+                </span>
+              </div>
+              <div className="text-[14.5px] font-semibold mt-1">{m.title}</div>
+              <p className="text-[12.5px] text-muted-foreground mt-1 leading-snug line-clamp-2">{m.summary}</p>
+            </a>
+          );
+        })}
+      </div>
+
+      {/* ---------- Section 1 ---------- */}
+      <div className="flex items-center gap-2.5 mt-9 mb-1">
         <span className="grid place-items-center size-7 shrink-0 rounded-md bg-blue-bright text-white label-mono">1</span>
         <h2 className="text-[17px] font-semibold">Multiple choice · Parts 12–16</h2>
       </div>
@@ -215,36 +245,6 @@ function Hub({ onStart, onReview, progress }) {
           </Button>
         </div>
       </Panel>
-
-      {/* ---------- refreshers ---------- */}
-      <div className="flex items-center gap-2.5 mt-8 mb-1">
-        <BookOpen className="size-4 text-blue" strokeWidth={1.75} />
-        <h2 className="text-[15px] font-semibold">Learn Parts 12–16</h2>
-        <span className="label-mono text-muted-foreground">· do this before Section 1</span>
-      </div>
-      <p className="text-[13.5px] text-muted-foreground leading-relaxed max-w-[72ch] mb-4">
-        Each one opens with the <strong className="text-foreground">full lecture as a film</strong> — narrated,
-        with every formula built up on screen — and then the same material in writing, closing with the lines
-        worth carrying into the exam. They assume no prior exposure. Together the films run about
-        <strong className="text-foreground"> 100 minutes</strong>.
-      </p>
-      <div className="grid sm:grid-cols-2 gap-3">
-        {FINANCE_MODULES_4.map((m) => {
-          return (
-            <a key={m.id} href={`#/lesson?id=${m.id}`} data-act={`module-${m.id}`}
-               className="rounded-lg border bg-card px-4 py-3.5 hover:bg-muted transition-colors duration-150 min-w-0">
-              <div className="flex items-baseline gap-2.5">
-                <span className="label-mono text-blue shrink-0">{m.part}</span>
-                <span className="label-mono text-muted-foreground shrink-0 ml-auto tabular-nums">
-                  {EXPLAINERS[m.id] ? `film ${Math.round(EXPLAINERS[m.id].duration / 60)} min` : `${m.minutes} min`}
-                </span>
-              </div>
-              <div className="text-[14.5px] font-semibold mt-1">{m.title}</div>
-              <p className="text-[12.5px] text-muted-foreground mt-1 leading-snug line-clamp-2">{m.summary}</p>
-            </a>
-          );
-        })}
-      </div>
 
       <Panel className="p-5 mt-5">
         <div className="flex items-start gap-3">
