@@ -1,7 +1,7 @@
 /* f23 — Part 16: Portfolio Optimization (full lecture) */
 
 import { PALETTE as P, linspace, normals, rng, clamp01, easeOut, normPdf } from "@/lib/anim";
-import { compile, title, jargon, points, formula, derive, plot, code, recap } from "@/lib/scenes";
+import { compile, title, jargon, points, formula, derive, plot, code, recap, backdrop } from "@/lib/scenes";
 
 const D = (() => {
   const nrm = normals(808), u = rng(303);
@@ -268,24 +268,45 @@ S = pypfopt.risk_models.risk_matrix(stockdat, method="ledoit_wolf")`,
       caption: "**The sample correlation matrix (left) against the Ledoit-Wolf shrunk one (right).** The shrunk version is visibly **less extreme** off the diagonal.",
       note: "ten assets; brighter means more correlated",
       say: "And here is the visible effect, reproducing the two heat maps from the notes. On the left is the correlation matrix built from the sample covariance. Notice how extreme it is off the diagonal: some pairs very bright, some very dark. On the right is the Ledoit Wolf version. The diagonal is still one, obviously, but everything off it has been pulled toward the middle. The bright cells are less bright and the dark ones less dark. That is shrinkage doing its job. With ten assets there are forty five distinct correlations to estimate, each from the same limited stretch of data, so the most extreme sample correlations are very likely to be the noisiest. Pulling them toward a structured target gives a more stable matrix to optimize against — and stability is exactly what the previous chapter showed we were missing.",
-      draw({ ctx, W, H, t, dur, data }) {
-        const N = data.N, cell = Math.min((W / 2 - 70) / N, (H - 110) / N);
-        const draw = (M, x0, label, reveal) => {
+      draw({ ctx, W, H, t, data }) {
+        backdrop(ctx, W, H, "slate");
+        const N = data.N;
+        const gap = 56, top = 62, bottom = 46;
+        /* size the cells so the PAIR of matrices is centred in the canvas */
+        const cell = Math.min((W - gap - 2 * 36) / (2 * N), (H - top - bottom) / N);
+        const side = N * cell;
+        const x0 = (W - (2 * side + gap)) / 2;
+
+        const panel = (M, left, label, reveal) => {
           for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-            if (i * N + j > reveal) continue;
+            if (i * N + j >= reveal) continue;
             const v = M[i][j];
-            const g = Math.round(40 + 190 * v), b = Math.round(190 - 150 * v);
-            ctx.fillStyle = `rgb(${Math.round(30 + 30 * v)},${g},${b})`;
-            ctx.fillRect(x0 + j * cell, 62 + i * cell, cell - 1, cell - 1);
+            /* viridis-ish: dark blue (low) through teal to yellow (high) */
+            const r = Math.round(50 + 205 * Math.max(0, v - 0.45) / 0.55);
+            const g = Math.round(60 + 170 * v);
+            const bl = Math.round(130 - 110 * v);
+            ctx.fillStyle = `rgb(${r},${g},${bl})`;
+            ctx.fillRect(left + j * cell, top + i * cell, cell - 1.5, cell - 1.5);
           }
           ctx.fillStyle = P.ink;
           ctx.font = "600 13px Inter, system-ui, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText(label, x0 + (N * cell) / 2, 48);
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, left + side / 2, top + side + 22);
         };
+
         const total = N * N;
-        draw(data.base, 46, "sample covariance", Math.round(total * clamp01((t - 1) / 7)));
-        if (t > 9) draw(data.shrunkC, W / 2 + 26, 'method="ledoit_wolf"', Math.round(total * clamp01((t - 9) / 7)));
+        panel(data.base, x0, "sample covariance", Math.round(total * clamp01((t - 1) / 6)));
+        if (t > 8) panel(data.shrunkC, x0 + side + gap, 'method = "ledoit_wolf"',
+                         Math.round(total * clamp01((t - 8) / 6)));
+
+        ctx.font = "600 12px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        if (t > 16) {
+          ctx.fillStyle = P.emerald;
+          ctx.fillText("less extreme off the diagonal — that is the shrinkage",
+                       x0 + side + gap + side / 2, top + side + 40);
+        }
       },
     }),
 
