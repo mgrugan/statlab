@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import katex from "katex";
-import { FileText, Clock3, Eye, ChevronDown, AlertTriangle, PenLine } from "lucide-react";
+import { FileText, Clock3, Eye, ChevronDown, ArrowLeftRight, ArrowRight, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel, SectionLabel } from "@/components/shared";
 import { Rich } from "@/components/Math";
@@ -190,17 +190,20 @@ export default function Notes() {
         </div>
       </Panel>
 
-      <Panel className="p-5 mt-4 border-amber/40 bg-amber-soft/25">
+      <Panel className="p-5 mt-4">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="size-4 text-amber shrink-0 mt-0.5" strokeWidth={2} />
-          <div className="min-w-0">
-            <SectionLabel className="text-amber mb-2">Section 1 is not here yet</SectionLabel>
-            <p className="text-[13.5px] leading-relaxed">
-              The first section is multiple choice on{" "}
-              <strong>Parts 12 and beyond</strong> — the material neither midterm covered. The latest
-              lecture I have is <strong>10 November, which is Part 11</strong>, so I have nothing for
-              Parts 12 onward and cannot write that section. Send those notes and I will build it.
+          <ArrowLeftRight className="size-4 text-blue shrink-0 mt-0.5" strokeWidth={1.75} />
+          <div className="min-w-0 flex-1">
+            <SectionLabel className="mb-2">Looking for Section 1?</SectionLabel>
+            <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+              The first section is multiple choice on <strong className="text-foreground">Parts 12 through
+              16</strong> — yield curve models, PCA on yield curves, interest rate models, CAPM and
+              portfolio optimization. Three practice papers and five refresher modules are on the
+              Final page, alongside this one.
             </p>
+            <Button asChild className="rounded-md bg-blue-bright hover:bg-blue mt-3.5">
+              <a href="#/final" data-act="open-final">Go to the Final page <ArrowRight className="size-3.5" /></a>
+            </Button>
           </div>
         </div>
       </Panel>

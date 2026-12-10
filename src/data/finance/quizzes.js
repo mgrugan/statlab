@@ -8,6 +8,8 @@
  * Fields: q, choices, answer (index), why.
  */
 
+import { QUIZZES_4 } from "./quizzes4";
+
 export const QUIZZES = {
 
 /* ================================================================ f1 */
@@ -919,3 +921,7 @@ f12: [
 };
 
 export const QUIZ_PASS_MARK = 5;   // all five required
+
+/* Parts 12-16 live in their own file; merge them in so ModuleQuiz finds
+   them by module id exactly as it does the rest. */
+Object.assign(QUIZZES, QUIZZES_4);

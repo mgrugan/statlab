@@ -110,7 +110,7 @@ function Decode({ block }) {
           <TeX block>{block.formula}</TeX>
         </div>
       )}
-      <div className="border rounded-lg overflow-hidden my-3">
+      {block.parts && <div className="border rounded-lg overflow-hidden my-3">
         {block.parts.map(([tex, name, says], i) => (
           <div key={i} className={cn("px-4 py-3", i > 0 && "border-t", i % 2 ? "bg-code-bg-light" : "bg-card")}>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -125,7 +125,7 @@ function Decode({ block }) {
             </div>
           </div>
         ))}
-      </div>
+      </div>}
       {block.reading && (
         <div className="mt-4 rounded-lg border-l-[3px] border-amber bg-amber-soft/50 px-4 py-3">
           <div className="label-mono text-amber mb-1.5">Read it out loud</div>

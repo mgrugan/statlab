@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LayoutDashboard, GraduationCap, Code2, Trophy, Zap, BookOpen, FileText, HeartPulse, ScrollText } from "lucide-react";
+import { LayoutDashboard, GraduationCap, Code2, Trophy, Zap, BookOpen, FileText, HeartPulse, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProgress } from "@/lib/progress";
 import { rankFor } from "@/lib/stats";
@@ -11,6 +11,7 @@ import Study from "@/pages/Study";
 import Lesson from "@/pages/Lesson";
 import Exam from "@/pages/Exam";
 import Notes from "@/pages/Notes";
+import Final from "@/pages/Final";
 import WellStudy from "@/pages/WellStudy";
 import WellLesson from "@/pages/WellLesson";
 import WellExam from "@/pages/WellExam";
@@ -46,8 +47,8 @@ const NAV = [
   { key: "",            label: "Dashboard",   icon: LayoutDashboard },
   { key: "study",       label: "Study",       icon: BookOpen,     under: ["lesson"] },
   { key: "exam",        label: "Exam",        icon: FileText },
-  { key: "notes",       label: "Notes Qs",    icon: ScrollText },
-  { key: "learn",       label: "Learn",       icon: GraduationCap },
+  { key: "final",       label: "Final",       icon: GraduationCap, under: ["notes"] },   // both sections live here
+  { key: "learn",       label: "Learn",       icon: Lightbulb },
   { key: "practice",    label: "Practice",    icon: Code2 },
   { key: "hyl",         label: "Wellbeing",   icon: HeartPulse,   under: ["hyl-lesson", "hyl-exam"] },
   { key: "leaderboard", label: "Leaderboard", icon: Trophy },
@@ -137,6 +138,7 @@ export default function App() {
             : route.path === "study" ? <Study />
             : route.path === "lesson" ? <Lesson id={route.params.id} />
             : route.path === "exam" ? <Exam id={route.params.id} />
+            : route.path === "final" ? <Final id={route.params.id} />
             : route.path === "notes" ? <Notes />
             : route.path === "hyl" ? <WellStudy />
             : route.path === "hyl-lesson" ? <WellLesson id={route.params.id} />

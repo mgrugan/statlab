@@ -2,6 +2,7 @@ import { BookOpen, Table2, GraduationCap, ArrowRight, CheckCircle2, Clock3, Trop
 import { FINANCE_MODULES } from "@/data/finance/modules1";
 import { FINANCE_MODULES_2 } from "@/data/finance/modules2";
 import { FINANCE_MODULES_3 } from "@/data/finance/modules3";
+import { FINANCE_MODULES_4 } from "@/data/finance/modules4";
 import { PANDAS_MODULES } from "@/data/finance/pandas";
 import { PRACTICE_EXAMS } from "@/data/finance/exams";
 import { EXPLAINERS } from "@/data/finance/explainers";
@@ -12,8 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Bar } from "@/components/shared";
 import { cn } from "@/lib/utils";
 
-/* Parts 1-5 are Midterm One; Parts 6-11 are Midterm Two. */
-export const FINANCE = [...FINANCE_MODULES_3, ...FINANCE_MODULES, ...FINANCE_MODULES_2];
+/* Parts 1-5 are Midterm One; Parts 6-11 are Midterm Two; Parts 12-16 are
+   Section 1 of the final. */
+export const FINANCE = [...FINANCE_MODULES_4, ...FINANCE_MODULES_3, ...FINANCE_MODULES, ...FINANCE_MODULES_2];
 export const MIDTERM_TWO_PARTS = ["Part 6", "Part 7", "Part 8", "Part 9", "Part 10", "Part 11"];
 export const ALL_MODULES = [...FINANCE, ...PANDAS_MODULES];
 
@@ -44,6 +46,11 @@ const PART_BLURB = {
   "Part 9": "What the MLE gives you, and the Delta Method.",
   "Part 10": "Choosing between models without fooling yourself.",
   "Part 11": "The double exponential jump diffusion model.",
+  "Part 12": "Bonds, the short rate, and fitting a yield curve.",
+  "Part 13": "Data-driven factors: PCA, and what it can and cannot see.",
+  "Part 14": "Short rate models in continuous time: Vasicek and CIR.",
+  "Part 15": "Portfolio theory, the Sharpe ratio, and beta.",
+  "Part 16": "Markowitz optimization, and how badly you know its inputs.",
 };
 
 function PartHeading({ part, modules, done }) {
@@ -113,6 +120,8 @@ export default function Study() {
   const countChecks = (m) => m.blocks.filter((b) => b.kind === "check").length;
   const passed = (ms) => ms.filter((m) => quizzes[m.id]?.passed).length;
 
+  const fin = byPart(FINANCE_MODULES_4);
+  const finMods = FINANCE_MODULES_4;
   const two = byPart(FINANCE_MODULES_3);
   const one = byPart([...FINANCE_MODULES, ...FINANCE_MODULES_2]);
   const twoMods = FINANCE_MODULES_3;
@@ -122,12 +131,13 @@ export default function Study() {
   return (
     <div className="grid gap-6">
       <div>
-        <SectionLabel className="text-blue">Midterm Two Prep</SectionLabel>
+        <SectionLabel className="text-blue">Final Exam Prep</SectionLabel>
         <h1 className="text-2xl font-semibold tracking-tight mt-1">Statistical Methods in Finance</h1>
         <p className="text-[13.5px] text-muted-foreground mt-1.5 max-w-[68ch] leading-relaxed">
           Organised by <strong className="text-foreground">Part</strong>, the way the syllabus and
-          the exam are. <strong className="text-foreground">Parts 6&ndash;11</strong> are on this
-          midterm; Parts 1&ndash;5 are below, still here for reference. Each lesson pairs the{" "}
+          the exam are. <strong className="text-foreground">Parts 12&ndash;16</strong> are Section 1
+          of the final; <strong className="text-foreground">Parts 1&ndash;11</strong> are Section 2,
+          and are below. Each lesson pairs the{" "}
           <strong className="text-foreground">intuition</strong> with the{" "}
           <strong className="text-foreground">math</strong> (full derivations), the{" "}
           <strong className="text-foreground">code</strong> you should be able to reproduce
@@ -182,14 +192,43 @@ export default function Study() {
         </div>
       </Panel>
 
+      {/* Parts 12-16 — Section 1 of the final */}
+      <Panel className="overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b bg-code-bg-light">
+          <div className="flex items-center gap-2.5">
+            <BookOpen className="size-4 text-blue" strokeWidth={1.75} />
+            <h2 className="text-[15px] font-semibold">Section 1 of the final</h2>
+            <Badge variant="outline" className="rounded-sm label-mono text-muted-foreground">
+              Parts 12&ndash;16
+            </Badge>
+          </div>
+          <span className="text-[12px] text-muted-foreground tabular-nums">
+            {passed(finMods)} / {finMods.length} quizzes passed
+          </span>
+        </div>
+        <Bar pct={Math.round(passed(finMods) / finMods.length * 100)} className="rounded-none" />
+        <div>
+          {fin.map(({ part, modules }) => (
+            <div key={part}>
+              <PartHeading part={part} modules={modules} done={passed(modules)} />
+              <div className="divide-y">
+                {modules.map((m) => (
+                  <ModuleRow key={m.id} m={m} done={!!seen[m.id]} quiz={quizzes[m.id]} checks={countChecks(m)} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
       {/* Parts 6-11 — what this midterm covers */}
       <Panel className="overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b bg-code-bg-light">
           <div className="flex items-center gap-2.5">
             <BookOpen className="size-4 text-blue" strokeWidth={1.75} />
-            <h2 className="text-[15px] font-semibold">On Midterm Two</h2>
+            <h2 className="text-[15px] font-semibold">Section 2 of the final</h2>
             <Badge variant="outline" className="rounded-sm label-mono text-muted-foreground">
-              Parts 6&ndash;11
+              Parts 6&ndash;11 &middot; notes-page questions
             </Badge>
           </div>
           <span className="text-[12px] text-muted-foreground tabular-nums">
@@ -218,7 +257,7 @@ export default function Study() {
             <BookOpen className="size-4 text-muted-foreground" strokeWidth={1.75} />
             <h2 className="text-[15px] font-semibold">Earlier material</h2>
             <Badge variant="outline" className="rounded-sm label-mono text-muted-foreground">
-              Parts 1&ndash;5 &middot; not on this exam
+              Parts 1&ndash;5 &middot; also Section 2
             </Badge>
           </div>
           <span className="text-[12px] text-muted-foreground tabular-nums">
