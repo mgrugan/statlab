@@ -164,8 +164,9 @@ function Hub({ onStart, onReview, progress }) {
       <p className="text-[13.5px] text-muted-foreground leading-relaxed max-w-[72ch] mb-4 pl-[38px]">
         The material <strong className="text-foreground">neither midterm covered</strong>: yield curve
         models, PCA on yield curves, interest rate models, CAPM and portfolio optimization. The professor
-        says the style will be <em>much like the questions from the two midterms</em> — so these three
-        papers are written to exactly those rules.
+        says the style will be <em>much like the questions from the two midterms</em>, so these papers are
+        written to exactly those rules. <strong className="text-foreground">Paper D is entirely code</strong> —
+        every question hands you a chunk from the notebooks and asks what it does.
       </p>
 
       <div className="grid gap-3">

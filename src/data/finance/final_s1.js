@@ -24,6 +24,8 @@
  * a/b/c/d on every paper, and no explanation names a choice by position.
  */
 
+import { S1D, S1D_META } from "./final_s1d";
+
 const RULES = [
   "22 questions, 3 points each. Exactly one correct response each.",
   "Covers Parts 12 through 16 of the lecture notes — the material neither midterm covered.",
@@ -744,4 +746,5 @@ export const SECTION1_PAPERS = [
   { id: "s1a", meta: S1A_META, questions: S1A },
   { id: "s1b", meta: S1B_META, questions: S1B },
   { id: "s1c", meta: S1C_META, questions: S1C },
+  { id: "s1d", meta: S1D_META, questions: S1D },
 ];
