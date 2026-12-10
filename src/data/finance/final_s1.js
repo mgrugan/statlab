@@ -25,6 +25,7 @@
  */
 
 import { S1D, S1D_META } from "./final_s1d";
+import { S1E, S1E_META, S1E_FIGURES } from "./final_s1e";
 
 const RULES = [
   "22 questions, 3 points each. Exactly one correct response each.",
@@ -747,4 +748,5 @@ export const SECTION1_PAPERS = [
   { id: "s1b", meta: S1B_META, questions: S1B },
   { id: "s1c", meta: S1C_META, questions: S1C },
   { id: "s1d", meta: S1D_META, questions: S1D },
+  { id: "s1e", meta: S1E_META, questions: S1E, figures: S1E_FIGURES },
 ];

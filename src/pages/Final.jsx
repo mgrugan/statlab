@@ -6,6 +6,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Panel, SectionLabel } from "@/components/shared";
 import { Rich } from "@/components/Math";
+import Figure from "@/components/ExamFigure";
 import { SECTION1_PAPERS } from "@/data/finance/final_s1";
 import { FINANCE_MODULES_4 } from "@/data/finance/modules4";
 import { NOTES_SETS } from "@/data/finance/notes_sets";
@@ -22,7 +23,7 @@ function fmt(secs) {
 }
 
 /* ---------------- one question ---------------- */
-function Question({ q, n, picked, onPick, review }) {
+function Question({ q, n, picked, onPick, review, figures }) {
   const mod = FINANCE_MODULES_4.find((m) => m.id === q.ref);
   return (
     <Panel className="p-5 md:p-6 min-w-0" data-q={q.id}>
@@ -37,6 +38,7 @@ function Question({ q, n, picked, onPick, review }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[15px] leading-relaxed"><Rich text={q.q} /></p>
+          {q.fig && <Figure name={q.fig} figures={figures || {}} />}
 
           <div className="grid gap-2 mt-3.5">
             {q.choices.map((c, i) => {
@@ -429,6 +431,7 @@ export default function Final({ id }) {
           <Question
             key={q.id}
             q={q}
+            figures={paper.figures}
             n={i + 1}
             picked={answers[q.id] ?? null}
             review={review}
