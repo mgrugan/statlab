@@ -28,7 +28,7 @@ const NOTES_SETS_1 = [
     {kind:"code", text:"ldrPGscl = ldrPG * 100"},
     {kind:"code", text:"normalfit = norm.fit(ldrPGscl)\nGEDfit    = gennorm.fit(ldrPGscl)\ntfit      = t.fit(ldrPGscl)\nskewTfit  = jf_skew_t.fit(ldrPGscl)"},
     {kind:"hand", text:"fit → returns the MLE"},
-    {kind:"fig", text:"Four density plots on a log y-axis — Normal, GED, Nonstandard t, Skewed t. In each, the red curve is the empirical density of the data and the blue curve the fitted model. The Normal panel's blue curve falls away far faster than the red in both tails; the other three track the red much further out."},
+    {kind:"fig", shot:"n1_density4", draw:"density4", drawnote:"the same four panels, redrawn larger with the tail gap spelled out", text:"Four density plots on a log y-axis — Normal, GED, Nonstandard t, Skewed t. In each, the red curve is the empirical density of the data and the blue curve the fitted model. The Normal panel's blue curve falls away far faster than the red in both tails; the other three track the red much further out."},
     {kind:"p", text:"Calculate the log likelihood for each of the four models:"},
     {kind:"code", text:"print(f\"Normal:   {(sum(norm.logpdf(ldrPGscl,*normalfit))):6.2f}\")\nprint(f\"GED:      {(sum(gennorm.logpdf(ldrPGscl,*GEDfit))):6.2f}\")\nprint(f\"Nonstd T: {(sum(t.logpdf(ldrPGscl,*tfit))):6.2f}\")\nprint(f\"Skewed T: {(sum(jf_skew_t.logpdf(ldrPGscl,*skewTfit))):6.2f}\")"},
     {kind:"out", text:"Normal:   -4346.11\nGED:      -4023.61\nNonstd T: -3982.99\nSkewed T: -3980.38"},
@@ -50,7 +50,7 @@ const NOTES_SETS_1 = [
   page:[
     {kind:"h", text:"The Poisson Process"},
     {kind:"p", text:"In our discussion above of the Poisson$(\\lambda)$ distribution, we noted how the Poisson can be derived from the limit of binomial$(n, \\lambda/n)$ random variables. There we imagined the interval $(0,1)$ divided into $n$ subintervals."},
-    {kind:"fig", text:"A number line from 0 to 1, chopped into many small subintervals, with a few tick marks indicating events landing in some of them."},
+    {kind:"fig", shot:"n2_poisson", draw:"poissonLine", drawnote:"the same construction, drawn out", text:"A number line from 0 to 1, chopped into many small subintervals, with a few tick marks indicating events landing in some of them."},
     {kind:"p", text:"Now, imagine the same construction, but with the time interval extended to infinity. This leads to the *Poisson Process with rate $\\lambda$*."},
     {kind:"p", text:"If I say that \"events occur as a Poisson Process with rate $\\lambda$,\" then"},
     {kind:"ul", items:[
@@ -81,7 +81,7 @@ const NOTES_SETS_1 = [
     {kind:"p", text:"A *European call* option gives the holder the right, but not the obligation, to buy the underlying asset at the *strike price* $K$ at the *expiration date* $T$."},
     {kind:"p", text:"If the price of the asset at expiration is $P_T$, the holder will exercise the option only when doing so is profitable, i.e. when $P_T > K$. The payoff is therefore"},
     {kind:"tex", text:"\\text{payoff} = \\max(P_T - K,\\ 0) = (P_T - K)^+"},
-    {kind:"fig", text:"A plot of payoff against $P_T$: flat along zero until $P_T = K$, then rising with slope 1. A second, dashed line shows the same curve shifted down by the premium paid."},
+    {kind:"fig", draw:"payoff", text:"A plot of payoff against $P_T$: flat along zero until $P_T = K$, then rising with slope 1. A second, dashed line shows the same curve shifted down by the premium paid."},
     {kind:"hand", text:"The option is never worth less than 0 — you can always walk away."},
     {kind:"ex", text:"Sketch the payoff function for a European put."},
     {kind:"hand", text:"$(K - P_T)^+$ — mirror image; flat at 0 above $K$, rising to the left with slope $-1$."},
@@ -102,7 +102,7 @@ const NOTES_SETS_1 = [
     {kind:"hand", text:"quantile: probability → value\np-value: value → probability"},
     {kind:"h", text:"Normal probability plots"},
     {kind:"p", text:"To check whether a sample looks normal, plot the *ordered sample values* against the quantiles you would expect from a standard normal. If the data are normal, the points fall on a straight line."},
-    {kind:"fig", text:"Two QQ plots side by side. The left one has points lying close to a straight reference line. The right one has points that follow the line in the middle but bend away sharply at both ends — below the line at the left, above it at the right."},
+    {kind:"fig", shot:"n4_qq", draw:"qq2", shotnote:"his own normal probability plot — exactly the heavy-tail pattern the exercise asks about", drawnote:"the two cases side by side, so you can see which bend is which", text:"Two QQ plots side by side. The left one has points lying close to a straight reference line. The right one has points that follow the line in the middle but bend away sharply at both ends — below the line at the left, above it at the right."},
     {kind:"ex", text:"What does the right-hand plot tell you?"},
   ],
   questions:[
@@ -159,7 +159,7 @@ const NOTES_SETS_1 = [
     {kind:"tex", text:"L(\\theta) = \\prod_{i=1}^{n} f(x_i\\mid\\theta), \\qquad \\ell(\\theta) = \\sum_{i=1}^{n}\\log f(x_i\\mid\\theta)"},
     {kind:"p", text:"The maximum likelihood estimate $\\hat\\theta$ is the value of $\\theta$ that maximizes $L$, equivalently $\\ell$."},
     {kind:"hand", text:"log is monotone → same argmax. And sums are far better behaved numerically than products."},
-    {kind:"fig", text:"Two log-likelihood curves plotted against $\\theta$, both peaking at the same value. One is sharply peaked; the other is broad and flat."},
+    {kind:"fig", shot:"n7_loglik", draw:"loglik", shotnote:"his figure: three negative log likelihoods, same minimum, curvature growing with n", drawnote:"the same point with two curves", text:"Two log-likelihood curves plotted against $\\theta$, both peaking at the same value. One is sharply peaked; the other is broad and flat."},
     {kind:"ex", text:"The two curves have the same MLE. What differs?"},
   ],
   questions:[
@@ -216,7 +216,7 @@ const NOTES_SETS_1 = [
     {kind:"p", text:"Kou's model also has a single Poisson process to model the occurrence of jumps, but when a jump occurs it is an up jump with probability $p$. Ramezani and Zeng (1998) use two independent Poisson processes to model the up jumps and down jumps. As we have seen, the combined process remains a Poisson process. These two modeling approaches are equivalent."},
     {kind:"p", text:"The difference between these authors is in the distribution assumed for the jump sizes. Kou assumes that **on the log scale**, the size of a jump has an exponential distribution. Jumps up have a mean size of $1/\\eta_1$, while jumps down have a mean size of $1/\\eta_2$. Ramezani and Zeng work **on the original price scale**, and assume jumps up are drawn from a Pareto distribution, while down jumps are drawn from a Beta distribution. These jumps **multiply** the current price, hence are additive on the log scale."},
     {kind:"p", text:"The Beta distribution has support $(0,1)$, and prices cannot go negative, so multiplying by a Beta random variable seems like a reasonable model for the down jumps. The Pareto is chosen to have support $(1,\\infty)$. The result is that multiplying by a random variable with this distribution will definitely increase the price."},
-    {kind:"fig", text:"A sketch of a Pareto density: zero to the left of a point marked $c$, then a vertical rise at $c$ followed by a long decaying tail to the right."},
+    {kind:"fig", shot:"n10_pareto", draw:"pareto", drawnote:"the same sketch, drawn to scale", text:"A sketch of a Pareto density: zero to the left of a point marked $c$, then a vertical rise at $c$ followed by a long decaying tail to the right."},
     {kind:"hand", text:"Pareto pdf — often used to model tail behavior"},
   ],
   questions:[
