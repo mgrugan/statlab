@@ -3,6 +3,7 @@ import { Clock3, Flag, ArrowRight, RotateCcw, FileText, Trophy, BookOpenCheck } 
 import { Button } from "@/components/ui/button";
 import { Panel, SectionLabel } from "@/components/shared";
 import { Rich } from "@/components/Math";
+import { GlossTray } from "@/components/Gloss";
 import Figure from "@/components/ExamFigure";
 import { EXAMS, PRACTICE_EXAMS, examById } from "@/data/finance/exams";
 import { moduleById } from "@/pages/Study";
@@ -77,6 +78,7 @@ function Question({ q, n, picked, onPick, review, figures }) {
                 <span className="label-mono text-muted-foreground">· {q.topic}</span>
               </div>
               <p className="text-[13.5px] leading-relaxed"><Rich text={q.why} /></p>
+              <GlossTray text={q.why} />
               <a href={`#/lesson?id=${q.ref}`} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-blue hover:underline mt-2">
                 Review: {moduleById(q.ref)?.title} <ArrowRight className="size-3" />
               </a>

@@ -5,6 +5,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Panel, SectionLabel } from "@/components/shared";
 import { Rich } from "@/components/Math";
+import { GlossTray } from "@/components/Gloss";
 import Figure from "@/components/ExamFigure";
 import { SECTION1_PAPERS } from "@/data/finance/final_s1";
 import { FINANCE_MODULES_4 } from "@/data/finance/modules4";
@@ -82,6 +83,7 @@ function Question({ q, n, picked, onPick, review, figures }) {
                 <span className="label-mono text-muted-foreground">· {q.topic}</span>
               </div>
               <p className="text-[13.5px] leading-relaxed"><Rich text={q.why} /></p>
+              <GlossTray text={q.why} />
               {mod && (
                 <a href={`#/lesson?id=${q.ref}`}
                    className="inline-flex items-center gap-1 text-[12.5px] font-medium text-blue hover:underline mt-2">
