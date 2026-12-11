@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Clock3, Flag, ArrowRight, RotateCcw, FileText, Trophy, BookOpenCheck,
-  ScrollText, CalendarClock, MapPin, ListChecks, BookOpen,
-} from "lucide-react";
+  ScrollText, CalendarClock, MapPin, ListChecks, BookOpen, ListOrdered } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel, SectionLabel } from "@/components/shared";
 import { Rich } from "@/components/Math";
@@ -10,6 +9,7 @@ import Figure from "@/components/ExamFigure";
 import { SECTION1_PAPERS } from "@/data/finance/final_s1";
 import { FINANCE_MODULES_4 } from "@/data/finance/modules4";
 import { NOTES_SETS } from "@/data/finance/notes_sets";
+import { NOTES_SETS_3 } from "@/data/finance/notes_sets3";
 import { EXPLAINERS } from "@/data/finance/explainers";
 import { recordExam, useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
@@ -245,6 +245,27 @@ function Hub({ onStart, onReview, progress }) {
           </div>
           <Button asChild className="rounded-md bg-blue-bright hover:bg-blue shrink-0">
             <a href="#/notes" data-act="open-notes">Open Section 2 <ArrowRight className="size-3.5" /></a>
+          </Button>
+        </div>
+      </Panel>
+
+      <Panel className="p-5 mt-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          <span className="grid place-items-center size-10 shrink-0 rounded-lg bg-blue-tint text-blue">
+            <ListOrdered className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[16px] font-semibold">The ranked fifty</h3>
+            <p className="text-[13px] text-muted-foreground mt-0.5">
+              {NOTES_SETS_3.length} further sets · {NOTES_SETS_3.reduce((n, s) => n + s.questions.length, 0)} questions ·
+              same scope, ordered by how likely each page is to be the one handed out
+            </p>
+            <p className="text-[12.5px] text-muted-foreground mt-1.5">
+              Grouped into five bands you can filter. If you have one evening, the eight in Near-certain are where it goes.
+            </p>
+          </div>
+          <Button asChild variant="outline" className="rounded-md bg-card shrink-0">
+            <a href="#/bank" data-act="open-bank">Open the ranked fifty <ArrowRight className="size-3.5" /></a>
           </Button>
         </div>
       </Panel>
