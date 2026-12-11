@@ -92,8 +92,8 @@ const NOTES_SETS_1 = [
   ],
 },
 {
-  id:"n4", part:"Part 3",
-  source:"Part 3: Quantiles, p-values and Normal Probability Plots",
+  id:"n4", part:"Part 2",
+  source:"Part 2: Quantiles, p-values and Normal Probability Plots",
   page:[
     {kind:"h", text:"What is a quantile?"},
     {kind:"p", text:"The $q$-quantile of a distribution is the value $x_q$ such that"},
@@ -113,8 +113,8 @@ const NOTES_SETS_1 = [
   ],
 },
 {
-  id:"n5", part:"Part 5",
-  source:"Part 5: Skewness and Kurtosis",
+  id:"n5", part:"Part 2",
+  source:"Part 2: Skewness and Kurtosis",
   page:[
     {kind:"h", text:"Skewness and Kurtosis"},
     {kind:"p", text:"The third and fourth standardized moments:"},

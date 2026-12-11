@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import katex from "katex";
-import { FileText, Clock3, Eye, ChevronDown, ArrowLeftRight, ArrowRight, PenLine } from "lucide-react";
+import { FileText, Clock3, Eye, ChevronDown, ArrowLeftRight, ArrowRight, PenLine, ListOrdered } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel, SectionLabel } from "@/components/shared";
 import { Rich } from "@/components/Math";
@@ -8,6 +8,7 @@ import { NOTES_SETS } from "@/data/finance/notes_sets";
 import { NOTES_FIGS } from "@/data/finance/notes_figs";
 import NotesFigure from "@/components/NotesFigure";
 import { NOTES_SHOTS } from "@/data/finance/notes_shots";
+import { NOTES_SETS_3, BANDS, bandOf } from "@/data/finance/notes_sets3";
 import { cn } from "@/lib/utils";
 
 /* Model answers are authored as small HTML fragments with inline TeX.
@@ -166,6 +167,11 @@ function Set({ set, n }) {
       <div className="flex flex-wrap items-center gap-2.5 mb-4">
         <span className="grid place-items-center size-7 shrink-0 rounded-md label-mono bg-blue-tint text-blue">{n}</span>
         <span className="label-mono text-muted-foreground">{set.part}</span>
+        {set.rank && (
+          <span className="label-mono text-[10px] rounded px-1.5 py-0.5 border text-muted-foreground">
+            #{set.rank} of 50 · {bandOf(set.rank).label}
+          </span>
+        )}
         {set.real && (
           <span className="label-mono text-[10px] rounded px-1.5 py-0.5 bg-amber-soft text-amber">
             his own example
@@ -208,6 +214,94 @@ function Set({ set, n }) {
   );
 }
 
+/* The second bank: fifty more sets, ordered by how likely the page is to be
+   the one he hands out. Kept visually separate from the first bank, and
+   filterable by band, because fifty sets read end-to-end is not a study plan. */
+function RankedBank() {
+  /* NB: the local `Set` component shadows the global Set constructor in this
+     module, so band selection is kept as a plain array of keys. */
+  const [bands, setBands] = useState(() => BANDS.map((b) => b.key));
+  const toggle = (k) =>
+    setBands((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]));
+
+  const shown = NOTES_SETS_3.filter((s) => bands.includes(bandOf(s.rank).key));
+  const counts = BANDS.reduce((a, b) => ((a[b.key] = 0), a), {});
+  for (const s of NOTES_SETS_3) counts[bandOf(s.rank).key] += 1;
+
+  /* where each band starts inside the filtered list, so headers land correctly */
+  const headerAt = {};
+  shown.forEach((s, i) => {
+    const k = bandOf(s.rank).key;
+    if (!(k in headerAt)) headerAt[k] = i;
+  });
+
+  return (
+    <div className="mt-10" data-bank="ranked">
+      <div className="h-px bg-border mb-8" />
+
+      <div className="flex items-center gap-2.5 mb-3">
+        <ListOrdered className="size-4 text-blue" strokeWidth={1.75} />
+        <h2 className="text-[15px] font-semibold">A second bank — 50 more, ranked</h2>
+        <span className="label-mono text-muted-foreground">
+          · {NOTES_SETS_3.reduce((n, s) => n + s.questions.length, 0)} questions
+        </span>
+      </div>
+
+      <Panel className="p-5 mb-5">
+        <SectionLabel className="mb-2">How the ranking was made</SectionLabel>
+        <p className="text-[13.5px] leading-relaxed text-muted-foreground max-w-[72ch]">
+          Separate from the {NOTES_SETS.length} sets above, so that bank stays a short clean pass.
+          These are ordered <strong className="text-foreground">most to least likely to be the page
+          he actually hands out</strong>, on three things: whether the page carries a figure, an
+          output block or an Exercise — his own two published examples both did; whether it sits on
+          the spine of the course, which is the lognormal model, its four deficiencies, and a model
+          built to repair each one; and how central the result is. It is a judgement, not a leak.
+          Work down from the top and stop when you run out of time.
+        </p>
+        <div className="flex flex-wrap gap-2 mt-4">
+          {BANDS.map((b) => (
+            <button
+              key={b.key}
+              data-act={`band-${b.key}`}
+              onClick={() => toggle(b.key)}
+              className={cn(
+                "label-mono text-[11px] rounded-md border px-2.5 py-1.5 transition-colors",
+                bands.includes(b.key)
+                  ? "bg-blue-tint text-blue border-blue-soft"
+                  : "text-muted-foreground hover:bg-muted"
+              )}
+            >
+              {b.label} · {counts[b.key]}
+            </button>
+          ))}
+        </div>
+        <p className="text-[12px] text-muted-foreground mt-3">
+          Showing <strong className="text-foreground tabular-nums">{shown.length}</strong> of {NOTES_SETS_3.length} sets.
+        </p>
+      </Panel>
+
+      <div className="grid gap-4">
+        {shown.map((s, i) => {
+          const band = bandOf(s.rank);
+          return (
+            <div key={s.id} className="grid gap-4">
+              {headerAt[band.key] === i && (
+                <div className="mt-2 first:mt-0">
+                  <SectionLabel className="text-blue">{band.label}</SectionLabel>
+                  <p className="text-[12.5px] text-muted-foreground leading-relaxed max-w-[72ch] mt-1">
+                    {band.note}
+                  </p>
+                </div>
+              )}
+              <Set set={s} n={s.rank} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function Notes() {
   const byPart = NOTES_SETS.reduce((a, s) => ((a[s.part] = a[s.part] || []).push(s), a), {});
 
@@ -235,7 +329,7 @@ export default function Notes() {
               under time pressure. Three minutes of writing beats twenty minutes of nodding.
             </p>
             <div className="grid sm:grid-cols-3 gap-3 mt-4">
-              {[["~10", "sets on the real paper"], [`${NOTES_SETS.length}`, "practice sets here, over all 11 Parts"], ["Parts 1–11", "the only material in scope"]].map(([a, b]) => (
+              {[["~10", "sets on the real paper"], [`${NOTES_SETS.length} + ${NOTES_SETS_3.length}`, "practice sets here — a short bank, then 50 more, ranked"], ["Parts 1–11", "the only material in scope"]].map(([a, b]) => (
                 <div key={b} className="rounded-md border bg-code-bg-light px-3.5 py-2.5">
                   <div className="text-[17px] font-semibold leading-none tabular-nums">{a}</div>
                   <div className="text-[12px] text-muted-foreground mt-1.5 leading-snug">{b}</div>
@@ -275,6 +369,9 @@ export default function Notes() {
       <div className="grid gap-4">
         {NOTES_SETS.map((s, i) => <Set key={s.id} set={s} n={i + 1} />)}
       </div>
+
+      <RankedBank />
+
 
       <p className="text-[12.5px] text-muted-foreground leading-relaxed max-w-[70ch] mt-6">
         <Clock3 className="size-3 inline mr-1 -mt-0.5" />
